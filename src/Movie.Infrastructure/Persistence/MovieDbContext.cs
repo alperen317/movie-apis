@@ -38,6 +38,8 @@ public sealed class MovieDbContext(DbContextOptions<MovieDbContext> options, ICu
 
     public DbSet<RecommendationFeedback> RecommendationFeedback => Set<RecommendationFeedback>();
 
+    public DbSet<TastePreferences> TastePreferences => Set<TastePreferences>();
+
     public DbSet<MediaList> Lists => Set<MediaList>();
 
     public DbSet<ListMember> ListMembers => Set<ListMember>();
@@ -98,6 +100,7 @@ public sealed class MovieDbContext(DbContextOptions<MovieDbContext> options, ICu
         builder.Entity<WatchLogEntry>().HasQueryFilter(x => x.UserId == CurrentUserId);
         builder.Entity<EpisodeProgress>().HasQueryFilter(x => x.UserId == CurrentUserId);
         builder.Entity<RecommendationFeedback>().HasQueryFilter(x => x.UserId == CurrentUserId);
+        builder.Entity<TastePreferences>().HasQueryFilter(x => x.UserId == CurrentUserId);
     }
 
     public override int SaveChanges()
@@ -199,6 +202,14 @@ public sealed class MovieDbContext(DbContextOptions<MovieDbContext> options, ICu
     private void TouchUpdatedAt()
     {
         foreach (var entry in ChangeTracker.Entries<MediaList>())
+        {
+            if (entry.State is EntityState.Modified)
+            {
+                entry.Entity.UpdatedAt = DateTime.UtcNow;
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<TastePreferences>())
         {
             if (entry.State is EntityState.Modified)
             {

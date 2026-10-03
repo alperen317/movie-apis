@@ -13,11 +13,13 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 using Movie.Application.Abstractions;
+using Movie.Application.Abstractions.Account;
 using Movie.Application.Abstractions.Authentication;
 using Movie.Application.Abstractions.Email;
 using Movie.Application.Abstractions.Library;
 using Movie.Application.Abstractions.Lists;
 using Movie.Domain.Users;
+using Movie.Infrastructure.Account;
 using Movie.Infrastructure.Authentication;
 using Movie.Infrastructure.Email;
 using Movie.Infrastructure.Library;
@@ -182,6 +184,7 @@ public static class DependencyInjection
         services.AddScoped<IWatchLogStore, WatchLogStore>();
         services.AddScoped<IEpisodeProgressStore, EpisodeProgressStore>();
         services.AddScoped<IRecommendationFeedbackStore, RecommendationFeedbackStore>();
+        services.AddScoped<ITastePreferencesStore, TastePreferencesStore>();
     }
 
     private static void AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)

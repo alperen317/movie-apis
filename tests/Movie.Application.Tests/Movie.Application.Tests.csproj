@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Movie.Application\Movie.Application.csproj" />
+    <ProjectReference Include="..\..\src\Movie.Infrastructure\Movie.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Movie.Api\Movie.Api.csproj" />
   </ItemGroup>
 
 </Project>

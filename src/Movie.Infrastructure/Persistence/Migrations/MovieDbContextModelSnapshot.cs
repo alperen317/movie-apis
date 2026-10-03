@@ -413,7 +413,6 @@ namespace Movie.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Role")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)")
                         .HasDefaultValue("member")
@@ -421,7 +420,6 @@ namespace Movie.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)")
                         .HasDefaultValue("pending")
@@ -754,6 +752,73 @@ namespace Movie.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Movie.Domain.Users.TastePreferences", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DecisionFactor")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("decision_factor");
+
+                    b.PrimitiveCollection<string[]>("Moods")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("moods");
+
+                    b.Property<int>("QuestionnaireVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("questionnaire_version");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.PrimitiveCollection<string[]>("Themes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("themes");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.PrimitiveCollection<string[]>("Worlds")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("worlds");
+
+                    b.HasKey("Id")
+                        .HasName("pk_taste_preferences");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("taste_preferences_user_id_key");
+
+                    b.ToTable("taste_preferences", (string)null);
+                });
+
             modelBuilder.Entity("Movie.Domain.Users.VerificationCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1015,6 +1080,16 @@ namespace Movie.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("Movie.Domain.Users.TastePreferences", b =>
+                {
+                    b.HasOne("Movie.Domain.Users.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("Movie.Domain.Users.TastePreferences", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_taste_preferences_users_user_id");
                 });
 
             modelBuilder.Entity("Movie.Domain.Users.VerificationCode", b =>

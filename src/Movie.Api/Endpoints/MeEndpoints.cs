@@ -18,6 +18,9 @@ public static class MeEndpoints
         group.MapGet("/", GetProfile);
         group.MapPut("/", UpdateProfile);
         group.MapDelete("/", DeleteAccount);
+
+        group.MapGet("/taste-preferences", GetTastePreferences);
+        group.MapPut("/taste-preferences", UpdateTastePreferences);
     }
 
     private static async Task<IResult> GetProfile(ClaimsPrincipal principal, ISender sender)
@@ -85,6 +88,47 @@ public static class MeEndpoints
 
         // Already gone counts as done, so a retried request does not fail.
         return deleted ? Results.NoContent() : Results.Unauthorized();
+    }
+
+    private static async Task<IResult> GetTastePreferences(ClaimsPrincipal principal, ISender sender)
+    {
+        if (!TryGetUserId(principal, out var userId))
+        {
+            return Results.Unauthorized();
+        }
+
+        var preferences = await sender.Send(new GetTastePreferencesQuery(userId));
+        return Results.Ok(preferences);
+    }
+
+    private static async Task<IResult> UpdateTastePreferences(
+        UpdateTastePreferencesRequest request,
+        ClaimsPrincipal principal,
+        ISender sender)
+    {
+        if (!TryGetUserId(principal, out var userId))
+        {
+            return Results.Unauthorized();
+        }
+
+        if (request.Validate(out var status) is { } problem)
+        {
+            return problem;
+        }
+
+        var result = await sender.Send(request.ToCommand(userId, status));
+
+        return result.Outcome switch
+        {
+            UpsertTastePreferencesOutcome.Success => Results.Ok(result.Preferences),
+            UpsertTastePreferencesOutcome.Conflict => Results.Conflict(new
+            {
+                error = "revision_mismatch",
+                message = "The taste preferences have been modified concurrently. Please reload the latest revision.",
+                currentRevision = result.CurrentRevision,
+            }),
+            _ => Results.StatusCode(StatusCodes.Status500InternalServerError),
+        };
     }
 
     private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
